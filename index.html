@@ -1,0 +1,939 @@
+<!-- stareskill:v1 -->
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventar — pluginuri &amp; skilluri · desktop</title>
+<meta name="description" content="Inventarul pluginurilor, skillurilor și componentelor GUI din profilul desktop DSH, pe categorii, cu stare și lipsuri.">
+<style>
+  :root{
+    color-scheme:dark;
+    --bone:#0A0C10; --paper:#12161C;
+    --ink:#F2F5F9; --ink-2:#CBD5E1; --muted:#9FACBC; --num:#98A6B7;
+    --line:#242B34; --line-2:#333C48; --rule:#1B212A;
+    --green-bg:#0C2A18; --green-fg:#86EFAC; --green-dot:#4ADE80; --green-br:#1E5A33;
+    --blue-bg:#0A2438;  --blue-fg:#93C5FD;  --blue-dot:#38BDF8;  --blue-br:#1B5480;
+    --gray-bg:#1B212A;  --gray-fg:#CBD5E1;  --gray-dot:#94A3B8;  --gray-br:#39434F;
+    --red-bg:#2C1215;   --red-fg:#FCA5A5;   --red-dot:#F87171;   --red-br:#7A2E2E;
+    --amber-bg:#2A1D08; --amber-fg:#FDE68A; --amber-dot:#FBBF24; --amber-br:#7C5A18;
+    --sans:"Segoe UI Variable Text","Segoe UI",-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --mono:"Cascadia Mono","Cascadia Code",Consolas,"SF Mono",ui-monospace,monospace;
+    --w:1180px;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bone);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  ::selection{background:#1D4ED8;color:#FFF}
+  [hidden]{display:none !important}
+  .wrap{width:100%;max-width:var(--w);margin:0 auto;padding:0 clamp(18px,4vw,40px);min-width:0}
+  .head{border-bottom:1px solid var(--line-2);background:
+      radial-gradient(900px 340px at 12% -20%, rgba(214,180,122,.13), rgba(214,180,122,0) 70%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.03) 0 1px, rgba(255,255,255,0) 1px 96px)}
+  .head .wrap{padding-top:clamp(44px,7vw,84px);padding-bottom:clamp(32px,5vw,50px)}
+  .kicker{display:flex;align-items:center;gap:9px;margin:0 0 20px;font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.19em;text-transform:uppercase;color:var(--muted)}
+  .kicker .sq{width:6px;height:6px;background:var(--ink);display:inline-block;flex:none}
+  h1{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(36px,5.6vw,62px);line-height:1.03;letter-spacing:-.028em;max-width:17ch;overflow-wrap:break-word}
+  h1 em{font-style:italic;color:var(--ink-2)}
+  .lede{max-width:58ch;margin:20px 0 0;font-size:16px;line-height:1.65;color:var(--ink-2)}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;margin:26px 0 0;padding-top:14px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11px;letter-spacing:.02em;color:var(--muted)}
+  .meta b{font-weight:500;color:var(--ink-2)}
+  .summary{padding:clamp(28px,4.5vw,44px) 0 clamp(8px,2vw,14px)}
+  .summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .stat{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:16px 18px 18px;display:flex;flex-direction:column;min-width:0}
+  .stat .num{font-family:var(--serif);font-size:38px;line-height:1;letter-spacing:-.03em;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .stat .num small{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+  .stat .lab{margin-top:11px;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+  .stat .note{margin-top:5px;font-size:12px;line-height:1.5;color:var(--muted)}
+  .stat--gap{border-top:2px solid var(--red-dot)}
+  .stat--gap .num{color:var(--red-fg)}
+  .toolbar{position:sticky;top:0;z-index:20;background:rgba(10,12,16,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line-2);margin-top:clamp(22px,3.5vw,38px)}
+  .toolbar-in{display:flex;flex-wrap:wrap;align-items:center;gap:9px 12px;padding-top:10px;padding-bottom:10px}
+  .tb-lab{font-family:var(--mono);font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+  .search{flex:1 1 200px;min-width:0;max-width:270px;background:var(--paper);border:1px solid var(--line-2);border-radius:6px;padding:7px 11px;font-family:var(--mono);font-size:12px;color:var(--ink);outline:none}
+  .search:focus{border-color:#4B5563;box-shadow:0 0 0 3px rgba(255,255,255,.14)}
+  .search::placeholder{color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{appearance:none;cursor:pointer;background:transparent;border:1px solid var(--line-2);border-radius:5px;padding:5px 9px;font-family:var(--mono);font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-2);transition:background .18s,color .18s,border-color .18s}
+  .chip:hover{border-color:#4B5563}
+  .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#0A0C10}
+  .chip .d{display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:5px;vertical-align:1px}
+  .chip-activ .d{background:var(--green-dot)} .chip-instalat .d{background:var(--blue-dot)}
+  .chip-bundle .d{background:var(--gray-dot)} .chip-lipseste .d{background:var(--red-dot)}
+  .chip-partial .d{background:var(--amber-dot)}
+  .chip-dezactivat .d{background:var(--gray-dot)}
+  .chip[aria-pressed="true"] .d{background:#0A0C10}
+  .tb-count{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--muted);white-space:nowrap}
+  .tb-count b{color:var(--ink);font-weight:500}
+  .legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:16px 0 4px}
+  .legend .h{font-family:var(--mono);font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+  .legend .it{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
+  .badge{font-family:var(--mono);font-size:9px;letter-spacing:.09em;text-transform:uppercase;padding:3px 7px;border-radius:4px;white-space:nowrap;border:1px solid transparent}
+  .badge.activ{background:var(--green-bg);color:var(--green-fg);border-color:var(--green-br)}
+  .badge.instalat{background:var(--blue-bg);color:var(--blue-fg);border-color:var(--blue-br)}
+  .badge.bundle{background:var(--gray-bg);color:var(--gray-fg);border-color:var(--gray-br)}
+  .badge.lipseste{background:var(--red-bg);color:var(--red-fg);border-color:var(--red-br)}
+  .badge.partial{background:var(--amber-bg);color:var(--amber-fg);border-color:var(--amber-br)}
+  .badge.dezactivat{background:var(--gray-bg);color:var(--gray-fg);border-color:var(--gray-br);text-decoration:line-through}
+  .cats{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px;align-items:start;padding-top:18px;padding-bottom:8px}
+  .col{display:flex;flex-direction:column;gap:16px;min-width:0}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:18px 18px 8px;min-width:0}
+  .card-head{display:flex;align-items:baseline;gap:10px;padding-bottom:11px;border-bottom:1px solid var(--rule);margin-bottom:4px}
+  .card-head .idx{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--muted)}
+  .card-head h2{flex:1;margin:0;font-family:var(--serif);font-weight:400;font-size:20px;line-height:1.25;letter-spacing:-.01em;overflow-wrap:break-word}
+  .card-head .count{font-family:var(--mono);font-size:10px;color:var(--muted);border:1px solid var(--line-2);border-radius:20px;padding:1px 8px;flex:none}
+  .rows{list-style:none;margin:0;padding:0}
+  .row{padding:10px 2px 11px;border-bottom:1px solid var(--rule)}
+  .row:last-child{border-bottom:0}
+  .row-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .row-top .name{font-weight:500;font-size:13.5px;overflow-wrap:anywhere;min-width:0}
+  .row-top .ver{font-family:var(--mono);font-size:9.5px;color:var(--muted);margin-left:6px;letter-spacing:.02em}
+  .row-top .type{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .row-top .badge{margin-left:auto}
+  .role{margin:5px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink-2);overflow-wrap:break-word}
+  .note-inline{color:var(--red-fg)}
+  .block{padding-top:clamp(38px,5vw,56px)}
+  .block h2{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(26px,3.4vw,34px);letter-spacing:-.02em}
+  .sub{margin:8px 0 18px;max-width:62ch;font-size:13.5px;color:var(--muted)}
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .gt{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) minmax(0,.8fr)}
+  .gt>div{padding:11px 16px;border-bottom:1px solid var(--rule);font-size:12.5px;overflow-wrap:break-word}
+  .gh{font-family:var(--mono);font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);background:#1A1F26}
+  .gt-row-start .what{font-weight:500;font-size:12.5px}
+  .why{color:var(--ink-2)}
+  .judge{font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--red-fg)}
+  .judge.warn{color:var(--amber-fg)} .judge.ok{color:var(--green-fg)}
+  .audit{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .audit li{display:flex;gap:13px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+  .audit .n{font-family:var(--serif);font-size:22px;line-height:1;color:var(--num);flex:none;min-width:22px}
+  .audit p{margin:0;font-size:13px;line-height:1.6;color:var(--ink-2);overflow-wrap:break-word}
+  .audit strong{color:var(--ink);font-weight:600}
+  .empty{margin:28px auto;text-align:center;font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .foot{margin-top:clamp(44px,6vw,64px);border-top:1px solid var(--line-2);background:#0E1116}
+  .foot .wrap{padding-top:26px;padding-bottom:30px;font-size:12px;line-height:1.7;color:var(--muted)}
+  .foot b{color:var(--ink-2);font-weight:500}
+  .foot p{margin:0 0 8px}
+  code{font-family:var(--mono);font-size:.92em;background:#1E242B;border:1px solid var(--line);border-radius:3px;padding:0 4px;color:var(--ink-2)}
+  @media (max-width:900px){ .cats{grid-template-columns:1fr} .summary-grid{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:520px){
+    .summary-grid{grid-template-columns:1fr 1fr;gap:8px}
+    .stat{padding:13px 13px 15px} .stat .num{font-size:30px}
+    .gt{grid-template-columns:1fr}
+    .gt>div{border-bottom:0;padding:4px 14px}
+    .gh{display:none}
+    .gt-row-start{border-top:1px solid var(--rule);padding-top:12px !important}
+    .gt>div[data-lab]::before{content:attr(data-lab);display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+    .toolbar-in{gap:7px 8px} .search{max-width:none;flex-basis:100%}
+    .tb-count{margin-left:0}
+  }
+  @media print{
+    :root{ --bone:#FFF; --paper:#FFF; --ink:#111; --ink-2:#333; --muted:#555; --num:#BBB;
+      --line:#DDD; --line-2:#CCC; --rule:#EEE;
+      --green-bg:#EDF3EC; --green-fg:#1E5A33; --green-br:#D8E4D7;
+      --blue-bg:#E1F3FE;  --blue-fg:#1F6C9F;  --blue-br:#CDE6F4;
+      --gray-bg:#F0EFEB;  --gray-fg:#444;     --gray-br:#E4E1D9;
+      --red-bg:#FDEBEC;   --red-fg:#9F2F2D;   --red-br:#F3D6D5;
+      --amber-bg:#FBF3E2; --amber-fg:#8A5A16; --amber-br:#EDDFC2; }
+    body{background:#FFF;color:#111}
+    .head,.toolbar,.foot,code{background:#FFF}
+    .toolbar{position:static} .cats{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+<header class="head">
+  <div class="wrap">
+    <p class="kicker"><span class="sq"></span>PLUGINS · stare la zi</p>
+    <h1>Inventar — pluginuri &amp; skilluri<br><em>o singură pagină</em></h1>
+    <p class="lede">Tot ce rulează în profilul desktop al DeepSeek Harness, pe categorii, cu dovada stării: pluginuri, skilluri proprii, skilluri livrate cu DSH și componentele GUI care nu apar în profil.</p>
+    <p class="meta">
+      <span>profil <b>desktop</b></span>
+      <span>runtime <b>0.2.2-rc.5</b></span>
+      <span>generat <b>6 dec. 2026, 01:32</b></span>
+      <span><b>59</b> rânduri în <b>10</b> categorii</span>
+    </p>
+  </div>
+</header>
+
+<section class="summary" aria-label="Sumar">
+  <div class="wrap">
+    <div class="summary-grid">
+      <div class="stat">
+        <div class="num">12 <small>/ 13</small></div>
+        <div class="lab">pluginuri active</div>
+        <div class="note">1 instalat, dezactivat</div>
+      </div>
+      <div class="stat">
+        <div class="num">10 <small>pe disc</small></div>
+        <div class="lab">skilluri proprii</div>
+        <div class="note">10 mapate în pagină</div>
+      </div>
+      <div class="stat">
+        <div class="num">20 <small>bundle</small></div>
+        <div class="lab">skilluri livrate</div>
+        <div class="note">vin cu DSH, fără instalare separată</div>
+      </div>
+      <div class="stat stat--gap">
+        <div class="num">0 <small>categorii</small></div>
+        <div class="lab">fără acoperire</div>
+        <div class="note">niciuna</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="toolbar" aria-label="Filtre">
+  <div class="wrap toolbar-in">
+    <span class="tb-lab">Filtru</span>
+    <input id="q" class="search" type="search" placeholder="caută: obsidian, office, lipsește…" aria-label="Caută în inventar">
+    <div class="chips" role="group" aria-label="Filtrează după stare">
+      <button class="chip chip-all" data-filter="all" aria-pressed="true">Toate</button>
+      <button class="chip chip-activ" data-filter="activ" aria-pressed="false"><span class="d"></span>activ</button>
+      <button class="chip chip-instalat" data-filter="instalat" aria-pressed="false"><span class="d"></span>instalat</button>
+      <button class="chip chip-bundle" data-filter="bundle" aria-pressed="false"><span class="d"></span>bundle</button>
+      <button class="chip chip-dezactivat" data-filter="dezactivat" aria-pressed="false"><span class="d"></span>dezactivat</button>
+      <button class="chip chip-lipseste" data-filter="lipseste" aria-pressed="false"><span class="d"></span>lipsește</button>
+    </div>
+    <span class="tb-count"><b id="shown">59</b> din 59 de intrări</span>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="legend">
+    <span class="h">Cum se citește</span>
+    <span class="it"><span class="badge activ">activ</span> rulează acum</span>
+    <span class="it"><span class="badge instalat">instalat</span> prezent, cere un pas</span>
+    <span class="it"><span class="badge bundle">bundle</span> vine cu DSH</span>
+    <span class="it"><span class="badge dezactivat">dezactivat</span> instalat, oprit</span>
+    <span class="it"><span class="badge lipseste">lipsește</span> nu există deloc</span>
+  </div>
+</div>
+
+<main class="wrap cats">
+  <div class="col">
+      <article class="card">
+        <div class="card-head">
+          <span class="idx">01</span>
+          <h2>Operare sistem &amp; harness</h2>
+          <span class="count">15</span>
+        </div>
+        <ul class="rows">
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">@local/dsh-orchestrator-preset<span class="ver">1.0.0</span></span>
+            <span class="type">plugin</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Presetul implicit al sesiunilor: persona, uneltele, regulile de delegare.</p>
+        </li>
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">dsh-plugin-system-notify<span class="ver">0.1.0</span></span>
+            <span class="type">plugin</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Unealta system_notify: notificare nativă pe desktop, livrată și testată.</p>
+        </li>
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">dsh-mcp-tools<span class="ver">1.1.1</span></span>
+            <span class="type">plugin</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Manager de servere MCP din setări: stdio și streamable-http.</p>
+        </li>
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">dsh-skill-hub<span class="ver">0.3.40</span></span>
+            <span class="type">plugin</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Manager de skilluri în GUI (Setări → 技能中枢): catalog complet, pornire/oprire pe skill și pe grup, audit de conținut înainte de instalare, market, coș de gunoi restaurabil. Instalat în S8; scrie doar în ~/.dsh/skills și ~/.agents/skills.</p>
+        </li>
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">orchestrator</span>
+            <span class="type">skill propriu</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Optimizarea cererii, delegarea pe roluri, notificările (§6) și supravegherea (§7).</p>
+        </li>
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">handover-session</span>
+            <span class="type">skill propriu</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Închide runda cu handover și pornește sesiunea următoare, în orice proiect.</p>
+        </li>
+        <li class="row" data-status="bundle">
+          <div class="row-top">
+            <span class="name">diagnose-windows-sandbox-acl</span>
+            <span class="type">skill</span>
+            <span class="badge bundle">bundle</span>
+          </div>
+          <p class="role">Repară ACL-urile care blochează sandbox-ul pe Windows, cu dovadă pe cale.</p>
+        </li>
+        <li class="row" data-status="bundle">
+          <div class="row-top">
+            <span class="name">dsh-doc</span>
+            <span class="type">skill</span>
+            <span class="badge bundle">bundle</span>
+          </div>
+          <p class="role">Fapte despre DSH: pluginuri, preseturi, unelte, API Cordis. Nu era în inventarul handover-ului.</p>
+        </li>
+        <li class="row" data-status="bundle">
+          <div class="row-top">
+            <span class="name">full-output-enforcement</span>
+            <span class="type">skill</span>
+            <span class="badge bundle">bundle</span>
+          </div>
+          <p class="role">Interzice trunchierea output-ului și împarte munca lungă în bucăți complete.</p>
+        </li>
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">Notify-Phone.ps1</span>
+            <span class="type">script</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Notificări ntfy cu proiect și etichetă de sesiune, nu cu ID intern.</p>
+        </li>
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">ponytail</span>
+            <span class="type">skill propriu</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Cea mai mică schimbare care rezolvă tot: disciplina anti-suprainginerie, la nevoie pe niveluri lite/full/ultra.</p>
+        </li>
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">stareskill</span>
+            <span class="type">skill propriu</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Pagina de față: colectează starea din disc, o desenează și o verifică în browser. Declanșator: „stare skill”.</p>
+        </li>
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">dsh-code-review</span>
+            <span class="type">skill propriu</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Skill oficial de recenzie pentru repo-ul deepseek-harness: standarde, gate-uri, puncte oarbe. Util doar în acel repo.</p>
+        </li>
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">dsh-find-simplifications</span>
+            <span class="type">skill propriu</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Skill oficial pentru simplificări cu dovadă: obligații duplicat, API-uri moarte, cost de întreținere.</p>
+        </li>
+        <li class="row" data-status="dezactivat">
+          <div class="row-top">
+            <span class="name">@deepseek-ai/dsh-experimental-badge-skill-bundle<span class="ver">0.2.3-alpha.4</span></span>
+            <span class="type">plugin</span>
+            <span class="badge dezactivat">dezactivat</span>
+          </div>
+          <p class="role">Experimental: oferă agenților un skill care pune insigna „powered by dsh”. Instalat, dezactivat; nu s-a încărcat nici după repornire.</p>
+        </li>
+        </ul>
+      </article>
+      <article class="card">
+        <div class="card-head">
+          <span class="idx">02</span>
+          <h2>Comunicare &amp; notificări remote</h2>
+          <span class="count">2</span>
+        </div>
+        <ul class="rows">
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">dsh-reach<span class="ver">0.1.28</span></span>
+            <span class="type">plugin</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Bridge WeChat / Telegram / Feishu. Activ, dar fără niciun canal configurat.</p>
+        </li>
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">ntfy</span>
+            <span class="type">canal</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Singurul canal care ajunge pe telefon acum; ține topicul și cheia local.</p>
+        </li>
+        </ul>
+      </article>
+      <article class="card">
+        <div class="card-head">
+          <span class="idx">03</span>
+          <h2>Memorie, context &amp; cunoaștere</h2>
+          <span class="count">5</span>
+        </div>
+        <ul class="rows">
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">dsh-context<span class="ver">0.91.0</span></span>
+            <span class="type">plugin</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Context insight: pagină „Context Insights” + tab în sidebar cu ocupare, compoziție pe categorii de token, cronologie, browser de cereri, evenimente (inject/compact/prune/model switch), activitate pe fișiere și comenzi, tab „Fleet” cu rețeaua subagenților. Cifrele vin din aceleași proiecții oficiale ca inelul composerului. Instalat în S8; panoul cere reîncărcarea paginii.</p>
+        </li>
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">dsh-memento<span class="ver">0.5.35</span></span>
+            <span class="type">plugin</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Memorie între sesiuni (memory); scrierea cere aprobare.</p>
+        </li>
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">dsh-library<span class="ver">0.3.4</span></span>
+            <span class="type">plugin</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Bază de cunoaștere locală din markdown/text, căutare hibridă, citări.</p>
+        </li>
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">dsh-obsidian<span class="ver">1.3.1</span></span>
+            <span class="type">plugin</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Client MCP pentru vault-ul main = D:\DeepSeek\Vault; uneltele răspund.</p>
+        </li>
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">@harness-flow/dsh-obsidian<span class="ver">0.1.0-alpha.0</span></span>
+            <span class="type">plugin</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Indexează proiectele în vault ca graf de note; pluginul e activ, configurarea vaultPath se citește la repornire.</p>
+        </li>
+        </ul>
+      </article>
+      <article class="card">
+        <div class="card-head">
+          <span class="idx">04</span>
+          <h2>Documente &amp; Office</h2>
+          <span class="count">6</span>
+        </div>
+        <ul class="rows">
+        <li class="row" data-status="bundle">
+          <div class="row-top">
+            <span class="name">office</span>
+            <span class="type">skill</span>
+            <span class="badge bundle">bundle</span>
+          </div>
+          <p class="role">Poarta către suită: încarcă redarea, conversia și recalcularea.</p>
+        </li>
+        <li class="row" data-status="bundle">
+          <div class="row-top">
+            <span class="name">office-docx</span>
+            <span class="type">skill</span>
+            <span class="badge bundle">bundle</span>
+          </div>
+          <p class="role">Creează, citește, editează și validează documente Word.</p>
+        </li>
+        <li class="row" data-status="bundle">
+          <div class="row-top">
+            <span class="name">office-pptx</span>
+            <span class="type">skill</span>
+            <span class="badge bundle">bundle</span>
+          </div>
+          <p class="role">Creează, citește, editează și validează prezentări PowerPoint.</p>
+        </li>
+        <li class="row" data-status="bundle">
+          <div class="row-top">
+            <span class="name">office-xlsx</span>
+            <span class="type">skill</span>
+            <span class="badge bundle">bundle</span>
+          </div>
+          <p class="role">Citește, creează și editează registre Excel, cu formule și validare.</p>
+        </li>
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">dsh-prose-standard</span>
+            <span class="type">skill propriu</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Proză tehnică: păstrează contractul, taie narațiunea. Reparat în S7: `whenToUse` avea „: ” necitat și YAML-ul invalid îl scotea din catalog.</p>
+        </li>
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">dsh-trim-cot-leakage</span>
+            <span class="type">skill propriu</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Scoate din text urmele de raționament: citații din sesiuni moarte, narațiune de PR.</p>
+        </li>
+        </ul>
+      </article>
+      <article class="card">
+        <div class="card-head">
+          <span class="idx">05</span>
+          <h2>Grafică &amp; imagine</h2>
+          <span class="count">5</span>
+        </div>
+        <ul class="rows">
+        <li class="row" data-status="bundle">
+          <div class="row-top">
+            <span class="name">brandkit</span>
+            <span class="type">skill</span>
+            <span class="badge bundle">bundle</span>
+          </div>
+          <p class="role">Kituri de brand: logo, identitate, deck-uri vizuale.</p>
+        </li>
+        <li class="row" data-status="bundle">
+          <div class="row-top">
+            <span class="name">imagegen-frontend-web</span>
+            <span class="type">skill</span>
+            <span class="badge bundle">bundle</span>
+          </div>
+          <p class="role">Referințe vizuale pentru site-uri, o imagine pe secțiune.</p>
+        </li>
+        <li class="row" data-status="bundle">
+          <div class="row-top">
+            <span class="name">imagegen-frontend-mobile</span>
+            <span class="type">skill</span>
+            <span class="badge bundle">bundle</span>
+          </div>
+          <p class="role">Ecrane și fluxuri de aplicații mobile, în rame de telefon.</p>
+        </li>
+        <li class="row" data-status="bundle">
+          <div class="row-top">
+            <span class="name">image-to-code</span>
+            <span class="type">skill</span>
+            <span class="badge bundle">bundle</span>
+          </div>
+          <p class="role">Din imagine în implementare, cu comparație pe secțiuni.</p>
+        </li>
+        <li class="row" data-status="lipseste">
+          <div class="row-top">
+            <span class="name">generare locală</span>
+            <span class="type">ComfyUI · Qwen · FLUX</span>
+            <span class="badge lipseste">lipsește</span>
+          </div>
+          <p class="role">Cele 5 skilluri din awesome_dsh_skills cer macOS + ComfyUI + GPU.</p>
+        </li>
+        </ul>
+      </article>
+  </div>
+  <div class="col">
+      <article class="card">
+        <div class="card-head">
+          <span class="idx">06</span>
+          <h2>Web site &amp; UI</h2>
+          <span class="count">11</span>
+        </div>
+        <ul class="rows">
+        <li class="row" data-status="bundle">
+          <div class="row-top">
+            <span class="name">design-taste-frontend</span>
+            <span class="type">skill</span>
+            <span class="badge bundle">bundle</span>
+          </div>
+          <p class="role">Direcție de artă plus lector anti-slop, cu buclă de verificare pe capturi.</p>
+        </li>
+        <li class="row" data-status="bundle">
+          <div class="row-top">
+            <span class="name">design-taste-frontend-v1</span>
+            <span class="type">skill</span>
+            <span class="badge bundle">bundle</span>
+          </div>
+          <p class="role">Versiunea originală, păstrată pentru proiecte care depind de ea.</p>
+        </li>
+        <li class="row" data-status="bundle">
+          <div class="row-top">
+            <span class="name">design-taste-frontend-v2-experimental</span>
+            <span class="type">skill</span>
+            <span class="badge bundle">bundle</span>
+          </div>
+          <p class="role">Varianta experimentală v2, cu cadrane de direcție.</p>
+        </li>
+        <li class="row" data-status="bundle">
+          <div class="row-top">
+            <span class="name">gpt-taste</span>
+            <span class="type">skill</span>
+            <span class="badge bundle">bundle</span>
+          </div>
+          <p class="role">UX/UI cu mișcare GSAP: pin, stivă, scrub, layout randomizat.</p>
+        </li>
+        <li class="row" data-status="bundle">
+          <div class="row-top">
+            <span class="name">high-end-visual-design</span>
+            <span class="type">skill</span>
+            <span class="badge bundle">bundle</span>
+          </div>
+          <p class="role">Standardul de agenură: fonturi, spațiere, umbre, micro-animații.</p>
+        </li>
+        <li class="row" data-status="bundle">
+          <div class="row-top">
+            <span class="name">minimalist-ui</span>
+            <span class="type">skill</span>
+            <span class="badge bundle">bundle</span>
+          </div>
+          <p class="role">Editorial minimalist, monodrom cald, bento plat.</p>
+        </li>
+        <li class="row" data-status="bundle">
+          <div class="row-top">
+            <span class="name">industrial-brutalist-ui</span>
+            <span class="type">skill</span>
+            <span class="badge bundle">bundle</span>
+          </div>
+          <p class="role">Limbajul opus: tipografie brutalistă, grile rigide, terminal militar.</p>
+        </li>
+        <li class="row" data-status="bundle">
+          <div class="row-top">
+            <span class="name">redesign-existing-projects</span>
+            <span class="type">skill</span>
+            <span class="badge bundle">bundle</span>
+          </div>
+          <p class="role">Audit și upgrade fără stricarea funcționalității existente.</p>
+        </li>
+        <li class="row" data-status="bundle">
+          <div class="row-top">
+            <span class="name">stitch-design-taste</span>
+            <span class="type">skill</span>
+            <span class="badge bundle">bundle</span>
+          </div>
+          <p class="role">Scrie DESIGN.md aplicabil pentru Google Stitch.</p>
+        </li>
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">browser-cdp</span>
+            <span class="type">skill propriu</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Chrome 158 prin CDP, zero dependințe: navigare, click pe selector sau pe text, tastare, așteptare, citire text, eval JS, capturi. Verificat pe pagina de inventar (filtru „lipsește&quot; → 4 din 58, 0 erori de consolă).</p>
+        </li>
+        <li class="row" data-status="lipseste">
+          <div class="row-top">
+            <span class="name">deploy</span>
+            <span class="type">categorie</span>
+            <span class="badge lipseste">lipsește</span>
+          </div>
+          <p class="role">Publicarea unui proiect cere cont de hosting (Cloudflare etc.) și token; rămâne extern, deliberat.</p>
+        </li>
+        </ul>
+      </article>
+      <article class="card">
+        <div class="card-head">
+          <span class="idx">07</span>
+          <h2>Audio &amp; voce</h2>
+          <span class="count">5</span>
+        </div>
+        <ul class="rows">
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">speech-to-text</span>
+            <span class="type">componentă GUI</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Transcriere audio în GUI, pe modelul livrat în bundle.</p>
+        </li>
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">sensevoice</span>
+            <span class="type">componentă GUI</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Modelul local de recunoaștere folosit de dictare.</p>
+        </li>
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">api-speech-to-text</span>
+            <span class="type">componentă GUI</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Varianta prin API, pentru audio fără model local.</p>
+        </li>
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">ui-voice-input</span>
+            <span class="type">componentă GUI</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Butonul și fluxul de dictare vocală din interfață.</p>
+        </li>
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">dsh-talk<span class="ver">0.3.32</span></span>
+            <span class="type">plugin</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Voce completă: microfon în composer, STT, unealta speak pentru TTS (browser/edge-tts/piper) și anunțuri pe evenimente. Activă după repornirea din 2026-12-05.</p>
+        </li>
+        </ul>
+      </article>
+      <article class="card">
+        <div class="card-head">
+          <span class="idx">08</span>
+          <h2>Video</h2>
+          <span class="count">4</span>
+        </div>
+        <ul class="rows">
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">media-local</span>
+            <span class="type">skill propriu</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Producție media offline: decupare/conversie/compresie, audio, voce piper, slideshow cinematic cu Ken Burns și tranziții, subtitrări arse, GIF, animație procedurală. Un task simplu = o comandă ffmpeg.</p>
+        </li>
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">ffmpeg 9.0.2 (local)</span>
+            <span class="type">script</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Motorul video/audio: H.264, AAC, libass, freetype, libvpx, libmp3lame. Build GPL gyan.dev, rulat ca proces separat; 105 MB, fără instalare de sistem.</p>
+        </li>
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">piper + ro_RO-mihai-medium</span>
+            <span class="type">script</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Voce neurală românească offline (22 kHz), în venv-ul din tools. Fără cont, fără rețea după descărcare.</p>
+        </li>
+        <li class="row" data-status="lipseste">
+          <div class="row-top">
+            <span class="name">generare video AI (text→video)</span>
+            <span class="type">categorie</span>
+            <span class="badge lipseste">lipsește</span>
+          </div>
+          <p class="role">Producția din material existent e acoperită; generarea din prompt ar cere GPU sau serviciu plătit.</p>
+        </li>
+        </ul>
+      </article>
+      <article class="card">
+        <div class="card-head">
+          <span class="idx">09</span>
+          <h2>Marketing</h2>
+          <span class="count">3</span>
+        </div>
+        <ul class="rows">
+        <li class="row" data-status="bundle">
+          <div class="row-top">
+            <span class="name">brandkit</span>
+            <span class="type">skill</span>
+            <span class="badge bundle">bundle</span>
+          </div>
+          <p class="role">Acoperă doar identitatea vizuală; același skill ca la categoria 05.</p>
+        </li>
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">@cobola/dsh-geo<span class="ver">0.17.0</span></span>
+            <span class="type">plugin</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Audit GEO/SEO read-only: geo_scan (scor pe 5 dimensiuni) și geo_fix_plan (plan de reparații cu dovezi). Nu editează site-ul. Activ după repornirea din 2026-12-05.</p>
+        </li>
+        <li class="row" data-status="lipseste">
+          <div class="row-top">
+            <span class="name">social / ads / analytics</span>
+            <span class="type">categorie</span>
+            <span class="badge lipseste">lipsește</span>
+          </div>
+          <p class="role">Publicare, reclame și măsurare: doar auditul GEO/SEO de mai sus; restul lipsește.</p>
+        </li>
+        </ul>
+      </article>
+      <article class="card">
+        <div class="card-head">
+          <span class="idx">10</span>
+          <h2>Aplicații &amp; integrări</h2>
+          <span class="count">3</span>
+        </div>
+        <ul class="rows">
+        <li class="row" data-status="activ">
+          <div class="row-top">
+            <span class="name">dsh-mcp-tools + serverul obsidian</span>
+            <span class="type">plugin</span>
+            <span class="badge activ">activ</span>
+          </div>
+          <p class="role">Puntea MCP către aplicații externe, cu Obsidian ca prim server.</p>
+        </li>
+        <li class="row" data-status="bundle">
+          <div class="row-top">
+            <span class="name">office* (suita)</span>
+            <span class="type">skill</span>
+            <span class="badge bundle">bundle</span>
+          </div>
+          <p class="role">Word, PowerPoint, Excel și PDF, prin skillurile de la categoria 04.</p>
+        </li>
+        <li class="row" data-status="instalat">
+          <div class="row-top">
+            <span class="name">notificări IM</span>
+            <span class="type">WeChat · Telegram · Feishu</span>
+            <span class="badge instalat">instalat</span>
+          </div>
+          <p class="role">Parțial: bridge-ul e activ, dar canalul cere token de bot sau scanare QR.</p>
+        </li>
+        </ul>
+      </article>
+  </div>
+</main>
+
+<p class="empty wrap" id="empty" hidden>Nicio intrare pentru filtrul curent</p>
+
+<section class="wrap block" aria-labelledby="gaps-h">
+  <h2 id="gaps-h">Lipsuri și candidate respinse</h2>
+  <p class="sub">Ce nu e instalat, cu motivul exact. Un rând fără motiv ar fi doar o presupunere.</p>
+  <div class="panel">
+    <div class="gt" role="table" aria-label="Lipsuri și candidate respinse">
+      <div class="gh" role="columnheader">Ce lipsește</div>
+      <div class="gh" role="columnheader">De ce</div>
+      <div class="gh" role="columnheader">Verdict</div>
+          <div class="gt-row-start"><span class="what">Video — generare din prompt (text→video)</span></div>
+          <div class="why">Producția din material existent e rezolvată local (media-local + ffmpeg + piper). Generarea din text ar cere GPU sau serviciu plătit; candidații externi sunt respinși cu dovezi în S8-TRIAGE.md.</div>
+          <div class="judge warn">Deschis (extern)</div>
+          <div class="gt-row-start"><span class="what">Marketing social / ads / analytics</span></div>
+          <div class="why">Publicarea cere cont pe fiecare platformă (N3). Conținutul se produce local; publicarea rămâne manuală. Niciun plugin nu elimină contul.</div>
+          <div class="judge warn">Deschis (extern)</div>
+          <div class="gt-row-start"><span class="what">Canale IM pentru dsh-reach</span></div>
+          <div class="why">Telegram cere token de bot (@BotFather), WeChat cere scanare QR — credențiale pe care doar utilizatorul le poate da. Telefonul e acoperit de ntfy, fără cont.</div>
+          <div class="judge warn">Deschis (necesită token)</div>
+          <div class="gt-row-start"><span class="what">Generare de imagine fără GPU</span></div>
+          <div class="why">Modelele locale cer GB de RAM (12 total, ~0,6 liberi) și minute per imagine. Rămâne API extern (N2/N3) sau compoziție deterministă cu Pillow, care acoperă diagrame, coperți și carduri.</div>
+          <div class="judge warn">Deschis (extern)</div>
+          <div class="gt-row-start"><span class="what">Index Market → Discover</span></div>
+          <div class="why">Se adaugă doar din GUI, de către utilizator. Nu blochează nimic din ce e instalat.</div>
+          <div class="judge ok">Acțiune manuală</div>
+          <div class="gt-row-start"><span class="what">Browser automation</span></div>
+          <div class="why">Rezolvat cu skillul propriu browser-cdp (Chrome 158 + CDP, zero dependințe): navigare, click pe selector sau text, tastare, așteptare, text, eval, capturi. Testat pe pagina de inventar: filtru „lipsește&quot; → „4 din 58 de intrări&quot;, 0 erori de consolă. Deploy rămâne separat (cere cont).</div>
+          <div class="judge ok">Rezolvat (skill propriu)</div>
+          <div class="gt-row-start"><span class="what">Sinteză vocală (TTS)</span></div>
+          <div class="why">Rezolvat: dsh-talk pentru anunțuri + piper 1.9.0 local (`ro_RO-mihai-medium`, 22 kHz, diacritice corecte, offline). Fără cont, fără rețea la rulare.</div>
+          <div class="judge ok">Rezolvat</div>
+          <div class="gt-row-start"><span class="what">Arhivă de sesiuni (fost dsh-session-sync)</span></div>
+          <div class="why">Pluginul original cerea remote git. Sesiunile persistă local în `~/.dsh/sessions/*/*/session.v4.jsonl.zstd` (2.547 cadre zstd per sesiune, Node nu le desface). Arhivare markdown ar cere o dependință nouă (`zstandard`); nu se justifică acum.</div>
+          <div class="judge ok">Închis (nu e necesar)</div>
+          <div class="gt-row-start"><span class="what">dsh-library din git</span></div>
+          <div class="why">pnpm refuză scriptul `prepare` la instalarea din git (`ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED`). S-a instalat din npm, prebuildit; rămâne așa.</div>
+          <div class="judge ok">Ocolit</div>
+          <div class="gt-row-start"><span class="what">Candidați video respinși (7)</span></div>
+          <div class="why">remotion (peer &lt;0.2.0), dsh-video-skills (fără engines.dsh, instalator de conținut terț), wavespeed (CLI global + credite), dsh-video-preview (cere dsh-better-sidebar), dsh-video-learning (nepublicat pe npm, 0★), dsh-video-pipeline/insight (platforme și chei plătite), dsh-hyperframes (23 skilluri, renderer separat). Dovezi pe fiecare: S8-TRIAGE.md.</div>
+          <div class="judge ">Respinse definitiv</div>
+          <div class="gt-row-start"><span class="what">dsh-ops 0.5.7</span></div>
+          <div class="why">71,2 MB tarball / 140,7 MB despachetat / 279 fișiere native plus scripturi PowerShell: cost de întreținere disproporționat față de câștig.</div>
+          <div class="judge warn">Respins</div>
+          <div class="gt-row-start"><span class="what">awesome_dsh_skills (5 skilluri)</span></div>
+          <div class="why">Cer macOS + ComfyUI + GPU (Qwen/FLUX/MOSS local). Hardware-ul lipsește.</div>
+          <div class="judge ">Respins</div>
+          <div class="gt-row-start"><span class="what">caveman</span></div>
+          <div class="why">Economia măsurată vine din proxy-ul propriu (-42,9%), nu din skill; DSH nu e între agenții suportați.</div>
+          <div class="judge ">Respins</div>
+          <div class="gt-row-start"><span class="what">dsh-voice 0.11.5 / dsh-notify-say 0.8.0</span></div>
+          <div class="why">Ambele dublează ce există: TTS-ul e acoperit de piper + dsh-talk, notificările de system_notify + ntfy. Nu aduc nimic nou.</div>
+          <div class="judge warn">Respinse (duplicat)</div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap block" aria-labelledby="audit-h">
+  <h2 id="audit-h">Ce nu se confirmă din handover</h2>
+  <p class="sub">Verificat pe disc înainte de desenarea paginii. Diferențele sunt păstrate aici, nu ascunse.</p>
+  <ol class="audit">
+        <li>
+          <span class="n">1</span>
+          <p><strong>Lipsurile au fost separate de respingeri și reduse la cele reale.</strong> 21 de rânduri amestecau lipsuri, respingeri și lucruri rezolvate. Acum: 5 deschise (toate externe prin natură), 4 rezolvate/închise (browser, TTS, arhivă sesiuni, library), 5 respingeri grupate cu motiv. Browser automation a fost închisă cu skillul propriu browser-cdp, testat pe pagina de inventar.</p>
+        </li>
+        <li>
+          <span class="n">2</span>
+          <p><strong>S8: stiva media locală înlocuiește patru candidați externi.</strong> ffmpeg 9.0.2 (105 MB, din wheel-ul imageio-ffmpeg, fără cont) + piper 1.9.0 în venv pe Python 3.12 + vocea ro_RO-mihai-medium (63 MB) acoperă decupare, compresie, audio, voce, subtitrări, GIF și slideshow cinematic. Testat end-to-end: 3 imagini → 10,4 s 1080p30 H.264+AAC cu voce românească. O singură descărcare externă, apoi offline; 2 intrări în catalog (media-local) în loc de 23 câte ar fi adus dsh-hyperframes.</p>
+        </li>
+        <li>
+          <span class="n">3</span>
+          <p><strong>S8b: 7 adrese, toate HTTP 200, dar două sunt oglinzi și două directoare terțe.</strong> jsDelivr raportează Requests 0 / Bandwidth 0 pentru dsh-video-skills, iar npm.io arată versiunea 0.1.5 și „Deps 0” pentru un pachet care are 0.1.6 și dependința tar — deci paginile de agregare nu se folosesc ca dovadă. open-design.ai și prompthub.xin sunt directoare comerciale care trimit la repo-uri reale; acolo am verificat manifestul npm, nu promisiunea paginii. Niciuna dintre cele 7 nu închide golul Video: blocajul e ffmpeg, absent pe mașină.</p>
+        </li>
+        <li>
+          <span class="n">4</span>
+          <p><strong>S8: 2 instalate din 36 de candidați, ambele aplicate la cald.</strong> dsh-skill-hub 0.3.40 și dsh-context 0.91.0 au intrat cu `application: applied` (fără `restart-required`), deci s-au montat în procesul pornit la 23:00:18. Skill-hub și-a injectat imediat descrierea în sesiune; panoul dsh-context cere reîncărcarea paginii din browser. Restul de 34 au fost respinse cu dovadă în S8-TRIAGE.md — duplicate (dsh-memento, git inspect), incompatibile (remotion, confirm-gate), scumpe (WeShop, dsh-ops) sau nefiind pluginuri (topic contaminat).</p>
+        </li>
+        <li>
+          <span class="n">5</span>
+          <p><strong>Două pluginuri noi nu au cerut repornire — contrar așteptării din handover.</strong> Handover-ul S8 spunea că fiecare instalare cere repornire DSH (`restartReason: package-moved`). Pentru aceste două, plugin_manager a raportat `application: applied` și a montat bundle-ul direct; procesul DSH e același (pid 19396, pornit 23:00:18, instalările la 23:20–23:21). Regula rămâne valabilă pentru pachetele cu `file:`/mutări de pachet, nu pentru orice instalare din npm.</p>
+        </li>
+        <li>
+          <span class="n">6</span>
+          <p><strong>dsh-prose-standard lipsea din catalog din cauza YAML-ului, nu a dimensiunii.</strong> Linia 4 avea `whenToUse: … (README, comentarii, JSDoc, documentatie, note de agent): pastreaza …` — „: ” neecranat într-un scalar simplu, deci front-matter invalid și skill ignorat la încărcare. Reparat prin citare; a intrat imediat în catalog. Lecția intră în verificarea stareskill.</p>
+        </li>
+        <li>
+          <span class="n">7</span>
+          <p><strong>20 de skilluri din bundle-uri se confirmă prin numărare, nu prin listă.</strong> Catalogul are 20 de skilluri livrate cu DSH, plus cele proprii. Două skilluri de bundle nu erau în inventarul handover-ului — dsh-doc și full-output-enforcement — și au fost adăugate la categoria 01.</p>
+        </li>
+        <li>
+          <span class="n">8</span>
+          <p><strong>Cei 11 pluginuri sunt confirmați; repornirea a activat două din trei.</strong> package.json are 11 dependențe. După repornirea din 2026-12-05, plugin_manager raportează 228 de intrări (+2), iar dsh-talk și @cobola/dsh-geo sunt enabled=true, fiberPhase=active. Badge-bundle rămâne dezactivat și neîncărcat.</p>
+        </li>
+        <li>
+          <span class="n">9</span>
+          <p><strong>Două skilluri oficiale instalate în S7 depind de checkout-ul harness.</strong> dsh-code-review și dsh-find-simplifications trimit la AGENTS.md, docs/ și ~8 skilluri surori din repo-ul deepseek-harness; în afara lui, link-urile relative nu se rezolvă. Conținutul e corect, contextul lipsește. dsh-find-simplifications are nevoie și de references/historical-patterns.md, care nu a fost instalat.</p>
+        </li>
+        <li>
+          <span class="n">10</span>
+          <p><strong>@harness-flow/dsh-obsidian e activ, dar configurarea se citește la repornire.</strong> vaultPath stă în cordis.patch.yml; până la repornirea DSH, indexarea proiectelor nu e garantată.</p>
+        </li>
+        <li>
+          <span class="n">11</span>
+          <p><strong>Rândurile se numără pe card, nu elemente unice.</strong> Același plugin sau skill poate apărea în două categorii cu roluri diferite: brandkit la 05 și 09, dsh-mcp-tools la 01 și 10, suita Office la 04 și 10.</p>
+        </li>
+  </ol>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><b>Generat de stareskill</b> · o singură pagină, fără dependențe externe, se deschide offline.<br>
+      Surse: <code>~/.dsh/profiles/desktop/package.json</code>, <code>node_modules/*/package.json</code>,
+      <code>~/.dsh/skills/*/SKILL.md</code>, catalogul de skilluri al sesiunii, inventarul din handover.</p>
+    <p>Director de lucru <b>D:\DeepSeek\PLUGINS</b> · profil neatins de generare.
+      Fără avertismente de mapare.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var q = document.getElementById('q');
+  var out = document.getElementById('shown');
+  var chips = Array.prototype.slice.call(document.querySelectorAll('[data-filter]'));
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var rows = Array.prototype.slice.call(document.querySelectorAll('.row'));
+  var empty = document.getElementById('empty');
+  var status = 'all';
+  function norm(s){ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  rows.forEach(function(r){ r.dataset.text = norm(r.textContent.replace(/\s+/g, ' ')); });
+  function apply(){
+    var term = norm(q.value.trim());
+    var shown = 0;
+    rows.forEach(function(r){
+      var ok = (status === 'all' || r.dataset.status === status) && (!term || r.dataset.text.indexOf(term) !== -1);
+      r.hidden = !ok;
+      if (ok) shown++;
+    });
+    cards.forEach(function(c){
+      var any = Array.prototype.some.call(c.querySelectorAll('.row'), function(r){ return !r.hidden; });
+      c.hidden = !any;
+    });
+    out.textContent = shown;
+    empty.hidden = shown !== 0;
+  }
+  chips.forEach(function(ch){
+    ch.addEventListener('click', function(){
+      chips.forEach(function(x){ x.setAttribute('aria-pressed', String(x === ch)); });
+      status = ch.dataset.filter;
+      apply();
+    });
+  });
+  q.addEventListener('input', apply);
+  apply();
+  window.__STARE__ = { rows: rows.length, cards: cards.length, gaps: document.querySelectorAll('.gt-row-start').length };
+})();
+</script>
+</body>
+</html>
