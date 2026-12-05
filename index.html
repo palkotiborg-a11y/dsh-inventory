@@ -150,7 +150,7 @@
     <p class="meta">
       <span>profil <b>desktop</b></span>
       <span>runtime <b>0.2.2-rc.5</b></span>
-      <span>generat <b>6 dec. 2026, 01:32</b></span>
+      <span>generat <b>6 dec. 2026, 01:56</b></span>
       <span><b>59</b> rânduri în <b>10</b> categorii</span>
     </p>
   </div>
@@ -610,13 +610,13 @@
           </div>
           <p class="role">Chrome 158 prin CDP, zero dependințe: navigare, click pe selector sau pe text, tastare, așteptare, citire text, eval JS, capturi. Verificat pe pagina de inventar (filtru „lipsește&quot; → 4 din 58, 0 erori de consolă).</p>
         </li>
-        <li class="row" data-status="lipseste">
+        <li class="row" data-status="activ">
           <div class="row-top">
-            <span class="name">deploy</span>
-            <span class="type">categorie</span>
-            <span class="badge lipseste">lipsește</span>
+            <span class="name">deploy static (GitHub Pages)</span>
+            <span class="type">serviciu</span>
+            <span class="badge activ">activ</span>
           </div>
-          <p class="role">Publicarea unui proiect cere cont de hosting (Cloudflare etc.) și token; rămâne extern, deliberat.</p>
+          <p class="role">Pagina de inventar publicată din repo-ul dsh-inventory prin gh + Pages: build 24 s, HTTPS, verificată în browser (filtru „4 din 59&quot;, 0 erori de consolă). Deploy dinamic (server/API) rămâne neacoperit.</p>
         </li>
         </ul>
       </article>
@@ -841,46 +841,50 @@
   <ol class="audit">
         <li>
           <span class="n">1</span>
-          <p><strong>Lipsurile au fost separate de respingeri și reduse la cele reale.</strong> 21 de rânduri amestecau lipsuri, respingeri și lucruri rezolvate. Acum: 5 deschise (toate externe prin natură), 4 rezolvate/închise (browser, TTS, arhivă sesiuni, library), 5 respingeri grupate cu motiv. Browser automation a fost închisă cu skillul propriu browser-cdp, testat pe pagina de inventar.</p>
+          <p><strong>GitHub conectat; deploy static funcționează din contul palkotiborg-a11y.</strong> gh CLI 2.106.1 instalat cu winget, autentificare prin device flow, token în keyring (scopes: gist, read:org, repo). Repo public dsh-inventory, commit 786fd60, Pages activat prin API, build „built&quot; în 24 s. Verificare live: HTTP 200 plus Chromium (titlu, filtru, 10 carduri, 0 erori). Deploy dinamic rămâne deschis: cere alt furnizor.</p>
         </li>
         <li>
           <span class="n">2</span>
-          <p><strong>S8: stiva media locală înlocuiește patru candidați externi.</strong> ffmpeg 9.0.2 (105 MB, din wheel-ul imageio-ffmpeg, fără cont) + piper 1.9.0 în venv pe Python 3.12 + vocea ro_RO-mihai-medium (63 MB) acoperă decupare, compresie, audio, voce, subtitrări, GIF și slideshow cinematic. Testat end-to-end: 3 imagini → 10,4 s 1080p30 H.264+AAC cu voce românească. O singură descărcare externă, apoi offline; 2 intrări în catalog (media-local) în loc de 23 câte ar fi adus dsh-hyperframes.</p>
+          <p><strong>Lipsurile au fost separate de respingeri și reduse la cele reale.</strong> 21 de rânduri amestecau lipsuri, respingeri și lucruri rezolvate. Acum: 5 deschise (toate externe prin natură), 4 rezolvate/închise (browser, TTS, arhivă sesiuni, library), 5 respingeri grupate cu motiv. Browser automation a fost închisă cu skillul propriu browser-cdp, testat pe pagina de inventar.</p>
         </li>
         <li>
           <span class="n">3</span>
-          <p><strong>S8b: 7 adrese, toate HTTP 200, dar două sunt oglinzi și două directoare terțe.</strong> jsDelivr raportează Requests 0 / Bandwidth 0 pentru dsh-video-skills, iar npm.io arată versiunea 0.1.5 și „Deps 0” pentru un pachet care are 0.1.6 și dependința tar — deci paginile de agregare nu se folosesc ca dovadă. open-design.ai și prompthub.xin sunt directoare comerciale care trimit la repo-uri reale; acolo am verificat manifestul npm, nu promisiunea paginii. Niciuna dintre cele 7 nu închide golul Video: blocajul e ffmpeg, absent pe mașină.</p>
+          <p><strong>S8: stiva media locală înlocuiește patru candidați externi.</strong> ffmpeg 9.0.2 (105 MB, din wheel-ul imageio-ffmpeg, fără cont) + piper 1.9.0 în venv pe Python 3.12 + vocea ro_RO-mihai-medium (63 MB) acoperă decupare, compresie, audio, voce, subtitrări, GIF și slideshow cinematic. Testat end-to-end: 3 imagini → 10,4 s 1080p30 H.264+AAC cu voce românească. O singură descărcare externă, apoi offline; 2 intrări în catalog (media-local) în loc de 23 câte ar fi adus dsh-hyperframes.</p>
         </li>
         <li>
           <span class="n">4</span>
-          <p><strong>S8: 2 instalate din 36 de candidați, ambele aplicate la cald.</strong> dsh-skill-hub 0.3.40 și dsh-context 0.91.0 au intrat cu `application: applied` (fără `restart-required`), deci s-au montat în procesul pornit la 23:00:18. Skill-hub și-a injectat imediat descrierea în sesiune; panoul dsh-context cere reîncărcarea paginii din browser. Restul de 34 au fost respinse cu dovadă în S8-TRIAGE.md — duplicate (dsh-memento, git inspect), incompatibile (remotion, confirm-gate), scumpe (WeShop, dsh-ops) sau nefiind pluginuri (topic contaminat).</p>
+          <p><strong>S8b: 7 adrese, toate HTTP 200, dar două sunt oglinzi și două directoare terțe.</strong> jsDelivr raportează Requests 0 / Bandwidth 0 pentru dsh-video-skills, iar npm.io arată versiunea 0.1.5 și „Deps 0” pentru un pachet care are 0.1.6 și dependința tar — deci paginile de agregare nu se folosesc ca dovadă. open-design.ai și prompthub.xin sunt directoare comerciale care trimit la repo-uri reale; acolo am verificat manifestul npm, nu promisiunea paginii. Niciuna dintre cele 7 nu închide golul Video: blocajul e ffmpeg, absent pe mașină.</p>
         </li>
         <li>
           <span class="n">5</span>
-          <p><strong>Două pluginuri noi nu au cerut repornire — contrar așteptării din handover.</strong> Handover-ul S8 spunea că fiecare instalare cere repornire DSH (`restartReason: package-moved`). Pentru aceste două, plugin_manager a raportat `application: applied` și a montat bundle-ul direct; procesul DSH e același (pid 19396, pornit 23:00:18, instalările la 23:20–23:21). Regula rămâne valabilă pentru pachetele cu `file:`/mutări de pachet, nu pentru orice instalare din npm.</p>
+          <p><strong>S8: 2 instalate din 36 de candidați, ambele aplicate la cald.</strong> dsh-skill-hub 0.3.40 și dsh-context 0.91.0 au intrat cu `application: applied` (fără `restart-required`), deci s-au montat în procesul pornit la 23:00:18. Skill-hub și-a injectat imediat descrierea în sesiune; panoul dsh-context cere reîncărcarea paginii din browser. Restul de 34 au fost respinse cu dovadă în S8-TRIAGE.md — duplicate (dsh-memento, git inspect), incompatibile (remotion, confirm-gate), scumpe (WeShop, dsh-ops) sau nefiind pluginuri (topic contaminat).</p>
         </li>
         <li>
           <span class="n">6</span>
-          <p><strong>dsh-prose-standard lipsea din catalog din cauza YAML-ului, nu a dimensiunii.</strong> Linia 4 avea `whenToUse: … (README, comentarii, JSDoc, documentatie, note de agent): pastreaza …` — „: ” neecranat într-un scalar simplu, deci front-matter invalid și skill ignorat la încărcare. Reparat prin citare; a intrat imediat în catalog. Lecția intră în verificarea stareskill.</p>
+          <p><strong>Două pluginuri noi nu au cerut repornire — contrar așteptării din handover.</strong> Handover-ul S8 spunea că fiecare instalare cere repornire DSH (`restartReason: package-moved`). Pentru aceste două, plugin_manager a raportat `application: applied` și a montat bundle-ul direct; procesul DSH e același (pid 19396, pornit 23:00:18, instalările la 23:20–23:21). Regula rămâne valabilă pentru pachetele cu `file:`/mutări de pachet, nu pentru orice instalare din npm.</p>
         </li>
         <li>
           <span class="n">7</span>
-          <p><strong>20 de skilluri din bundle-uri se confirmă prin numărare, nu prin listă.</strong> Catalogul are 20 de skilluri livrate cu DSH, plus cele proprii. Două skilluri de bundle nu erau în inventarul handover-ului — dsh-doc și full-output-enforcement — și au fost adăugate la categoria 01.</p>
+          <p><strong>dsh-prose-standard lipsea din catalog din cauza YAML-ului, nu a dimensiunii.</strong> Linia 4 avea `whenToUse: … (README, comentarii, JSDoc, documentatie, note de agent): pastreaza …` — „: ” neecranat într-un scalar simplu, deci front-matter invalid și skill ignorat la încărcare. Reparat prin citare; a intrat imediat în catalog. Lecția intră în verificarea stareskill.</p>
         </li>
         <li>
           <span class="n">8</span>
-          <p><strong>Cei 11 pluginuri sunt confirmați; repornirea a activat două din trei.</strong> package.json are 11 dependențe. După repornirea din 2026-12-05, plugin_manager raportează 228 de intrări (+2), iar dsh-talk și @cobola/dsh-geo sunt enabled=true, fiberPhase=active. Badge-bundle rămâne dezactivat și neîncărcat.</p>
+          <p><strong>20 de skilluri din bundle-uri se confirmă prin numărare, nu prin listă.</strong> Catalogul are 20 de skilluri livrate cu DSH, plus cele proprii. Două skilluri de bundle nu erau în inventarul handover-ului — dsh-doc și full-output-enforcement — și au fost adăugate la categoria 01.</p>
         </li>
         <li>
           <span class="n">9</span>
-          <p><strong>Două skilluri oficiale instalate în S7 depind de checkout-ul harness.</strong> dsh-code-review și dsh-find-simplifications trimit la AGENTS.md, docs/ și ~8 skilluri surori din repo-ul deepseek-harness; în afara lui, link-urile relative nu se rezolvă. Conținutul e corect, contextul lipsește. dsh-find-simplifications are nevoie și de references/historical-patterns.md, care nu a fost instalat.</p>
+          <p><strong>Cei 11 pluginuri sunt confirmați; repornirea a activat două din trei.</strong> package.json are 11 dependențe. După repornirea din 2026-12-05, plugin_manager raportează 228 de intrări (+2), iar dsh-talk și @cobola/dsh-geo sunt enabled=true, fiberPhase=active. Badge-bundle rămâne dezactivat și neîncărcat.</p>
         </li>
         <li>
           <span class="n">10</span>
-          <p><strong>@harness-flow/dsh-obsidian e activ, dar configurarea se citește la repornire.</strong> vaultPath stă în cordis.patch.yml; până la repornirea DSH, indexarea proiectelor nu e garantată.</p>
+          <p><strong>Două skilluri oficiale instalate în S7 depind de checkout-ul harness.</strong> dsh-code-review și dsh-find-simplifications trimit la AGENTS.md, docs/ și ~8 skilluri surori din repo-ul deepseek-harness; în afara lui, link-urile relative nu se rezolvă. Conținutul e corect, contextul lipsește. dsh-find-simplifications are nevoie și de references/historical-patterns.md, care nu a fost instalat.</p>
         </li>
         <li>
           <span class="n">11</span>
+          <p><strong>@harness-flow/dsh-obsidian e activ, dar configurarea se citește la repornire.</strong> vaultPath stă în cordis.patch.yml; până la repornirea DSH, indexarea proiectelor nu e garantată.</p>
+        </li>
+        <li>
+          <span class="n">12</span>
           <p><strong>Rândurile se numără pe card, nu elemente unice.</strong> Același plugin sau skill poate apărea în două categorii cu roluri diferite: brandkit la 05 și 09, dsh-mcp-tools la 01 și 10, suita Office la 04 și 10.</p>
         </li>
   </ol>
